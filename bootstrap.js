@@ -25,9 +25,21 @@ async function startup({ id, version, rootURI }) {
     pluginID: id,
     sortReverse: true,
     flex: 0,
-    // width: "100px",
-    // minWidth: 45,
-    dataProvider: (item) => ZoteroCitationCounts.getCitationCount(item),
+    // Reserve the chosen width while keeping the native divider draggable.
+    width: "88",
+    minWidth: 32,
+    staticWidth: true,
+    fixedWidth: false,
+    dataProvider: (item) => {
+      const count = ZoteroCitationCounts.getCitationCount(item);
+      return count === "-" ? "" : String(count).padStart(16, "0");
+    },
+    renderCell: (index, data, column, first, doc) => {
+      const cell = doc.createElementNS("http://www.w3.org/1999/xhtml", "span");
+      cell.className = "cell " + column.className;
+      cell.textContent = data ? String(Number(data)) : "-";
+      return cell;
+    },
     zoteroPersist: ['width', 'hidden', 'sortDirection'],
   });
 
