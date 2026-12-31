@@ -2,7 +2,7 @@ ZoteroCitationCounts = {
   _initialized: false,
   _requestTimestamps: [],
   // Match the plugin's legacy records, not arbitrary notes starting with "Citations".
-  _citationPattern: /^(\d+) citations \((Crossref|INSPIRE-HEP|Semantic Scholar|OpenAlex|CNKI)(?:\/(?:DOI|arXiv|title))?\) \[\d{4}-\d{1,2}-\d{1,2}\](?:<>)?\s*$/i,
+  _citationPattern: /^(\d+) citations \((Crossref|INSPIRE-HEP|Semantic Scholar|OpenAlex|CNKI)(?:\/(?:DOI|arXiv|title|ISBN))?\) \[\d{4}-\d{1,2}-\d{1,2}\](?:<>)?\s*$/i,
   _countField: /^(?:Citation Count|Citations):[ \t]*(\d+)\s*$/i,
 
   pluginID: null,
@@ -580,6 +580,20 @@ ZoteroCitationCounts = {
       rateLimit = key ? 30 : 10;
     }
 
+    if (apiName === "Crossref" && ["book", "bookSection"].includes(item.itemType)
+        && !(item.getField("DOI") || "").trim()) {
+      const isbn = Zotero.Utilities.cleanISBN(item.getField("ISBN") || "");
+      if (isbn) {
+        const id = Zotero.Utilities.toISBN13(isbn);
+        const fields = "title,DOI,is-referenced-by-count,type,ISBN,container-title,published,author";
+        const url = `https://api.crossref.org/works?filter=isbn:${id}&rows=100&select=${fields}`;
+        const count = await this._sendRequest(
+          url, data => this._crossrefBookCount(item, id, data.message), { rateLimit }
+        );
+        return [count, "Crossref/ISBN"];
+      }
+    }
+
     if (useDoi) {
       try {
         doiField = this._getDoi(item);
@@ -672,6 +686,34 @@ ZoteroCitationCounts = {
 
   _openAlexCallbackByTitle: function (response) {
     return response?.results?.[0]?.cited_by_count;
+  },
+
+  _crossrefBookCount: function (item, isbn, message) {
+    // An ISBN can return the parent book, its chapters and even an entire series.
+    // A partial result set cannot establish a unique match.
+    if (!message?.items || message["total-results"] > message.items.length) return;
+    const chapter = item.itemType === "bookSection";
+    const types = chapter
+      ? ["book-chapter", "book-part", "book-section"]
+      : ["book", "monograph", "edited-book", "reference-book"];
+    const normalize = s => (s || "").normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim();
+    const title = normalize(item.getField("title"));
+    const book = chapter && normalize(item.getField("bookTitle"));
+    const author = normalize(item.getCreators()[0]?.lastName);
+    const year = Number(item.getField("year"));
+    const matches = message.items.filter(row => {
+      if (!title || !types.includes(row.type) || normalize(row.title?.[0]) !== title) return false;
+      if (!row.ISBN?.some(id => Zotero.Utilities.cleanISBN(id) &&
+          Zotero.Utilities.toISBN13(id) === isbn)) return false;
+      if (chapter && (!book || !row["container-title"]?.some(t => normalize(t) === book))) return false;
+      const family = normalize(row.author?.[0]?.family);
+      if (author && family && author !== family) return false;
+      const published = row.published?.["date-parts"]?.[0]?.[0];
+      if (!year || !published || year === published) return true;
+      // Chapters can appear online in the year before the printed book.
+      return chapter && year === published + 1 && author && author === family;
+    });
+    if (matches.length === 1) return matches[0]["is-referenced-by-count"];
   },
 
   _crossrefUrl: function (id, type) {
