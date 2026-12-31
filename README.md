@@ -25,7 +25,8 @@ Please [open an issue](https://github.com/tangzhao20/zotero-citation-counts/issu
 - Localized with Fluent for English and Chinese.
 - Optionally search Crossref or OpenAlex by title if an item lacks a DOI.
 - Optionally configure API keys for Semantic Scholar and OpenAlex for higher rate limits and better stability.
-- Optionally keep citation count history in the Extra field.
+- Save the latest result as `Citation Count: 12`, `Citation Source: Crossref` and `Citation Updated: 2026-01-01` on separate lines in Extra. Existing counts remain readable. A successful lookup replaces the previous result. Failed lookups leave it intact.
+- Enable **Keep citation history** to continue prepending dated records in the original format.
 
 ## Acknowledgements
 

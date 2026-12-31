@@ -1,7 +1,9 @@
 ZoteroCitationCounts = {
   _initialized: false,
   _requestTimestamps: [],
-  _citationPattern: /^(\d+ citations|Citations:)/i,
+  // Match the plugin's legacy records, not arbitrary notes starting with "Citations".
+  _citationPattern: /^(\d+) citations \((Crossref|INSPIRE-HEP|Semantic Scholar|OpenAlex|CNKI)(?:\/(?:DOI|arXiv|title))?\) \[\d{4}-\d{1,2}-\d{1,2}\](?:<>)?\s*$/i,
+  _countField: /^(?:Citation Count|Citations):[ \t]*(\d+)\s*$/i,
 
   pluginID: null,
   pluginVersion: null,
@@ -86,11 +88,11 @@ ZoteroCitationCounts = {
   },
 
   getCitationCount: function (item) {
-    const extraFieldLines = (item.getField("extra") || "")
-      .split("\n")
-      .filter((line) => this._citationPattern.test(line));
-
-    return extraFieldLines[0]?.match(/^\d+/) || "-";
+    for (const line of (item.getField("extra") || "").split(/\r?\n/)) {
+      const match = line.match(this._countField) || line.match(this._citationPattern);
+      if (match) return match[1];
+    }
+    return "-";
   },
 
   getPref: function (pref) {
@@ -390,7 +392,7 @@ ZoteroCitationCounts = {
         api.methods.responseCallback
       );
 
-      this._setCitationCount(item, source, count);
+      await this._setCitationCount(item, source, count);
 
       if (pwItem) {
         pwItem.setProgress(100);
@@ -415,42 +417,42 @@ ZoteroCitationCounts = {
     );
   },
 
-  _removeTitleCitationCount: function (item, apiName) {
-    const extra = item.getField("extra");
-    if (!extra) return;
-
-    const tag = `(${apiName}/title)`;
-    const lines = extra.split("\n");
-    const newLines = lines.filter(
-      (line) => !(this._citationPattern.test(line) && line.includes(tag))
-    );
-
-    if (lines.length !== newLines.length) {
-      item.setField("extra", newLines.join("\n"));
-      item.saveTx();
-    }
-  },
-
-  /**
-   * Insert the retrieve citation count into the Items "extra" field.
-   * Ref: https://www.zotero.org/support/kb/item_types_and_fields#citing_fields_from_extra
-   */
-  _setCitationCount: function (item, source, count) {
-    const keepHistory = this.getPref("keepCitationHistory");
+  _setCitationCount: async function (item, source, count) {
     const extra = item.getField("extra") || "";
-    const extraFieldLines = extra
-      ? extra.split("\n").filter((line) => keepHistory || !this._citationPattern.test(line))
-      : [];
-
+    const newline = extra.includes("\r\n") ? "\r\n" : "\n";
+    const lines = extra ? extra.split(newline) : [];
     const now = new Date();
     const year = now.getFullYear();
     const month = String(now.getMonth() + 1).padStart(2, "0");
     const day = String(now.getDate()).padStart(2, "0");
     const today = `${year}-${month}-${day}`;
-    extraFieldLines.unshift(`${count} citations (${source}) [${today}]`);
 
-    item.setField("extra", extraFieldLines.join("\n"));
-    item.saveTx();
+    let updated;
+    if (this.getPref("keepCitationHistory")) {
+      // Keep the existing format and lookup method for history users.
+      updated = [`${count} citations (${source}) [${today}]`, ...lines];
+    } else {
+      const other = lines.filter(line =>
+        !this._citationPattern.test(line) && !this._countField.test(line) &&
+        !/^Citation Source:\s*(?:Crossref|INSPIRE-HEP|Semantic Scholar|OpenAlex|CNKI)\s*$/i.test(line) &&
+        !/^Citation Updated:\s*\d{4}-\d\d-\d\d\s*$/i.test(line)
+      );
+      updated = [
+        `Citation Count: ${count}`,
+        `Citation Source: ${source.split("/")[0]}`,
+        `Citation Updated: ${today}`,
+        ...other,
+      ];
+    }
+    const text = updated.join(newline);
+    if (text === extra) return;
+    item.setField("extra", text);
+    try {
+      await item.saveTx();
+    } catch (error) {
+      if (item.getField("extra") === text) item.setField("extra", extra);
+      throw error;
+    }
   },
 
   /**
@@ -605,8 +607,6 @@ ZoteroCitationCounts = {
             } catch (error) {
               errorMessage = error.message;
             }
-          } else {
-            this._removeTitleCitationCount(item, apiName);
           }
         }
       }
