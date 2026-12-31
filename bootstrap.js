@@ -13,6 +13,7 @@ async function startup({ id, version, rootURI }) {
   ]);
 
   Services.scriptloader.loadSubScript(rootURI + "zoterocitationcounts.js");
+  Services.scriptloader.loadSubScript(rootURI + "cnki.js");
   ZoteroCitationCounts.init({ id, version, rootURI });
   ZoteroCitationCounts.addToAllWindows();
 
@@ -84,6 +85,7 @@ function onMainWindowUnload({ window }) {
 }
 
 function shutdown() {
+  if (ZoteroCitationCounts._cnkiTask) ZoteroCitationCounts._cnkiTask.cancelled = true;
   ZoteroCitationCounts.removeFromAllWindows();
   Zotero.Notifier.unregisterObserver(itemObserver);
   ZoteroCitationCounts = undefined;

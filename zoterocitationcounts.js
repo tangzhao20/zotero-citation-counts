@@ -263,6 +263,24 @@ ZoteroCitationCounts = {
         }
       );
     });
+
+    // Only an explicit menu command sends titles and authors to CNKI.
+    const addCommand = (key, command) => this._injectXULElement(
+      document, "menuitem", "zotero-itemmenu-citationcounts-cnki-" + key,
+      { "data-l10n-id": "citationcounts-cnki-" + key }, menupopup.id, { command }
+    );
+    const start = addCommand("start", () =>
+      this.updateCNKI(Zotero.getActiveZoteroPane().getSelectedItems()).catch(Zotero.logError)
+    );
+    const resume = addCommand("resume", () => this.updateCNKI().catch(Zotero.logError));
+    const stop = addCommand("stop", () => {
+      if (this._cnkiTask) this._cnkiTask.cancelled = true;
+    });
+    menupopup.addEventListener("popupshowing", () => {
+      start.hidden = !!this._cnkiTask;
+      stop.hidden = !this._cnkiTask;
+      resume.hidden = !!this._cnkiTask || !this.getPref("cnkiPending");
+    });
   },
 
   /**

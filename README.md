@@ -2,7 +2,7 @@
 
 - [GitHub](https://github.com/tangzhao20/zotero-citation-counts): Source code repository
 
-This is a plugin for [Zotero](https://www.zotero.org), a research source management tool. This plugin can auto-fetch citation counts for journal articles using various APIs, including [Crossref](https://www.crossref.org), [INSPIRE-HEP](https://inspirehep.net), [Semantic Scholar](https://www.semanticscholar.org), and [OpenAlex](https://openalex.org).
+This is a plugin for [Zotero](https://www.zotero.org), a research source management tool. This plugin can retrieve citation counts for journal articles, books and chapters using various APIs, including [Crossref](https://www.crossref.org), [INSPIRE-HEP](https://inspirehep.net), [Semantic Scholar](https://www.semanticscholar.org), and [OpenAlex](https://openalex.org).
 
 [Google Scholar](https://scholar.google.com) is not supported because automated access is against its terms of service.
 
@@ -29,7 +29,15 @@ Please [open an issue](https://github.com/tangzhao20/zotero-citation-counts/issu
 - Save the latest result as `Citation Count: 12`, `Citation Source: Crossref` and `Citation Updated: 2026-01-01` on separate lines in Extra. Existing counts remain readable. A successful lookup replaces the previous result. Failed lookups leave it intact.
 - Enable **Keep citation history** to continue prepending dated records in the original format.
 
+## CNKI journal articles
+
+Select articles and choose **Get citation count → Get CNKI citation counts**. This manual command sends titles and first authors to CNKI and checks the result list against the journal or publication year. Missing or ambiguous counts are skipped. This command uses the CNKI website, so changes to its search form or access rules may affect retrieval.
+
+If CNKI requests verification, complete it in the Zotero window. Only one verification window opens per run. Use **Stop CNKI lookup** to interrupt a batch and **Resume CNKI lookup** to retry unfinished items. Starting a new CNKI batch replaces the saved queue. Only library IDs and item keys are stored in the local preference.
+
 ## Acknowledgements
+
+The CNKI search approach was inspired by [Jasminum](https://github.com/l0o0/jasminum).
 
 This plugin is a refactored and enhanced version of [FrLars21's Zotero Citation Counts Manager](https://github.com/FrLars21/ZoteroCitationCountsManager), which in turn was based on [Erik Schnetter's Zotero Citations Counts Manager](https://github.com/eschnett/zotero-citationcounts). Code for that extension was based on [Zotero DOI Manager](https://github.com/bwiernik/zotero-shortdoi), which is based in part on [Zotero Google Scholar Citations](https://github.com/beloglazov/zotero-scholar-citations) by Anton Beloglazov.  
 Boilerplate for this plugin was based on Zotero's sample plugin for v7 [Make-It-Red](https://github.com/zotero/make-it-red).  

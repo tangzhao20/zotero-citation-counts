@@ -47,3 +47,16 @@ citationcounts-preferences-openalex-api-key = OpenAlex
 ## Misc
 citationcounts-internal-error = 内部错误
 
+
+## 知网期刊论文手动查询
+citationcounts-cnki-start =
+    .label = 从中国知网获取被引用量
+citationcounts-cnki-resume =
+    .label = 继续知网查询
+citationcounts-cnki-stop =
+    .label = 停止知网查询
+citationcounts-cnki-empty = 请选择有题名、作者及年份或刊名的期刊论文。
+citationcounts-cnki-progress = 知网 · { $done } / { $total } · 已更新 { $updated } 条
+citationcounts-cnki-verify = 请在知网窗口完成验证，出现检索结果后自动继续。
+citationcounts-cnki-pending = 知网 · 已更新 { $updated } 条，剩余 { $remaining } 条。请使用「继续知网查询」。
+citationcounts-cnki-finished = 知网 · 已处理 { $total } 条，已更新 { $updated } 条

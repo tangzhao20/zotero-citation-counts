@@ -47,3 +47,16 @@ citationcounts-preferences-openalex-api-key = OpenAlex
 ## Misc
 citationcounts-internal-error = Internal error
 
+
+## Manual CNKI journal lookup
+citationcounts-cnki-start =
+    .label = Get CNKI citation counts
+citationcounts-cnki-resume =
+    .label = Resume CNKI lookup
+citationcounts-cnki-stop =
+    .label = Stop CNKI lookup
+citationcounts-cnki-empty = Select journal articles with titles, authors and a year or journal.
+citationcounts-cnki-progress = CNKI · { $done } / { $total } · Updated { $updated }
+citationcounts-cnki-verify = Complete verification on CNKI. Results resume automatically.
+citationcounts-cnki-pending = CNKI · Updated { $updated } · { $remaining } left. Choose Resume CNKI lookup.
+citationcounts-cnki-finished = CNKI · Processed { $total } · Updated { $updated }
