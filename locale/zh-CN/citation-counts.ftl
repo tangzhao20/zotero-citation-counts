@@ -10,10 +10,10 @@ citationcounts-itemmenu-retrieve-api =
 ## For the ProgressWindow, showing citation counts retrieval operation status
 citationcounts-progresswindow-headline = 从 { $api } 获取被引用量
 citationcounts-progresswindow-finished-headline = 已完成从 { $api } 获取被引用量
-citationcounts-progresswindow-error-no-doi = 文章信息中不存在Doi条目
-citationcounts-progresswindow-error-no-arxiv = 文章信息中不存在arXiv id
-citationcounts-progresswindow-error-no-doi-or-arxiv = 文章信息中不存在Doi条目和arXiv id
-citationcounts-progresswindow-error-bad-api-response = 访问 { $api } API出现问题
+citationcounts-progresswindow-error-no-doi = 文章信息中不存在 DOI
+citationcounts-progresswindow-error-no-arxiv = 文章信息中不存在 arXiv ID
+citationcounts-progresswindow-error-no-doi-or-arxiv = 文章信息中不存在 DOI 或 arXiv ID
+citationcounts-progresswindow-error-bad-api-response = 访问 { $api } API 出现问题
 citationcounts-progresswindow-error-no-citation-count = { $api } 中不存在该文章的被引用量数据
 
 ## For the "Tools" menu, where the "autoretrieve" preference can be set.
@@ -25,10 +25,8 @@ citationcounts-menutools-autoretrieve-api-none =
     .label = 不获取
 
 ## For the plugins "Preferences" pane.
-citationcounts-preference-pane-label = Citation count
+citationcounts-preference-pane-label = Citation Counts
 citationcounts-preferences-pane-autoretrieve-title = 请选择获取被引用量的数据库来源
-citationcounts-preferences-pane-autoretrieve-api =
-    .label = { $api }
 citationcounts-preferences-pane-autoretrieve-api-none =
     .label = 不获取
 citationcounts-preferences-pane-missing-doi-title = 缺失 DOI 时的搜索策略 (Crossref / OpenAlex)

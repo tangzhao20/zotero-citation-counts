@@ -11,9 +11,9 @@ citationcounts-itemmenu-retrieve-api =
 citationcounts-progresswindow-headline = Getting { $api } citation counts.
 citationcounts-progresswindow-finished-headline = Finished getting { $api } citation counts.
 citationcounts-progresswindow-error-no-doi = No DOI field exists on the item.
-citationcounts-progresswindow-error-no-arxiv = No arXiv id found on the item.
+citationcounts-progresswindow-error-no-arxiv = No arXiv ID found on the item.
 citationcounts-progresswindow-error-no-doi-or-arxiv = No DOI / arXiv ID found on the item.
-citationcounts-progresswindow-error-bad-api-response = Problem accesing the { $api } API.
+citationcounts-progresswindow-error-bad-api-response = Problem accessing the { $api } API.
 citationcounts-progresswindow-error-no-citation-count = { $api } doesn't have a citation count for this item.
 
 ## For the "Tools" menu, where the "autoretrieve" preference can be set.
@@ -27,8 +27,6 @@ citationcounts-menutools-autoretrieve-api-none =
 ## For the plugins "Preferences" pane.
 citationcounts-preference-pane-label = Citation Counts
 citationcounts-preferences-pane-autoretrieve-title = Get citation counts for new items?
-citationcounts-preferences-pane-autoretrieve-api =
-    .label = { $api }
 citationcounts-preferences-pane-autoretrieve-api-none =
     .label = No
 citationcounts-preferences-pane-missing-doi-title = Missing DOI search strategy (Crossref / OpenAlex):
