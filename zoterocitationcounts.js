@@ -90,7 +90,7 @@ ZoteroCitationCounts = {
       .split("\n")
       .filter((line) => this._citationPattern.test(line));
 
-    return extraFieldLines[0]?.match(/^\d+/) || "-";
+    return extraFieldLines[0]?.match(/^\d+/)?.[0] || "-";
   },
 
   getPref: function (pref) {
@@ -336,7 +336,7 @@ ZoteroCitationCounts = {
     progressWindow.changeHeadline(headline);
     progressWindow.show();
 
-    this._updateItem(0, items, api, progressWindow);
+    return this._updateItem(0, items, api, progressWindow);
   },
 
   _updateItem: async function (
@@ -390,7 +390,7 @@ ZoteroCitationCounts = {
         api.methods.responseCallback
       );
 
-      this._setCitationCount(item, source, count);
+      await this._setCitationCount(item, source, count);
 
       if (pwItem) {
         pwItem.setProgress(100);
@@ -407,7 +407,7 @@ ZoteroCitationCounts = {
       }
     }
 
-    this._updateItem(
+    return this._updateItem(
       currentItemIndex + 1,
       items,
       api,
@@ -415,7 +415,7 @@ ZoteroCitationCounts = {
     );
   },
 
-  _removeTitleCitationCount: function (item, apiName) {
+  _removeTitleCitationCount: async function (item, apiName) {
     const extra = item.getField("extra");
     if (!extra) return;
 
@@ -427,7 +427,7 @@ ZoteroCitationCounts = {
 
     if (lines.length !== newLines.length) {
       item.setField("extra", newLines.join("\n"));
-      item.saveTx();
+      await item.saveTx();
     }
   },
 
@@ -435,7 +435,7 @@ ZoteroCitationCounts = {
    * Insert the retrieve citation count into the Items "extra" field.
    * Ref: https://www.zotero.org/support/kb/item_types_and_fields#citing_fields_from_extra
    */
-  _setCitationCount: function (item, source, count) {
+  _setCitationCount: async function (item, source, count) {
     const keepHistory = this.getPref("keepCitationHistory");
     const extra = item.getField("extra") || "";
     const extraFieldLines = extra
@@ -450,7 +450,7 @@ ZoteroCitationCounts = {
     extraFieldLines.unshift(`${count} citations (${source}) [${today}]`);
 
     item.setField("extra", extraFieldLines.join("\n"));
-    item.saveTx();
+    await item.saveTx();
   },
 
   /**
@@ -606,7 +606,7 @@ ZoteroCitationCounts = {
               errorMessage = error.message;
             }
           } else {
-            this._removeTitleCitationCount(item, apiName);
+            await this._removeTitleCitationCount(item, apiName);
           }
         }
       }
